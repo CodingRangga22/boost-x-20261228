@@ -18,16 +18,17 @@ if (posts.length < 1 || posts.length > 4) {
   throw new Error("POSTS.json must name between 1 and 4 posts");
 }
 
-const pattern = /^https:\/\/x\.com\/RansWebThree\/status\/\d+$/;
+const pattern = /^https:\/\/x\.com\/RansWebThree\/status\/(\d+)$/;
 const seen = new Set<string>();
 for (const post of posts) {
-  if (typeof post !== "string" || !pattern.test(post)) {
+  const match = typeof post === "string" ? pattern.exec(post) : null;
+  if (!match) {
     throw new Error(`bad post address: ${String(post)}`);
   }
-  if (seen.has(post)) {
-    throw new Error(`duplicate post address: ${post}`);
+  if (seen.has(match[1])) {
+    throw new Error(`duplicate post id: ${match[1]}`);
   }
-  seen.add(post);
+  seen.add(match[1]);
 }
 
 console.log(`boost-x-daily-20261228-2000: ${posts.length} posts`);
